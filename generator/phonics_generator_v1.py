@@ -12,8 +12,123 @@ Generates:
 
 from pathlib import Path
 import shutil
+from pathlib import Path
 
-MASTER = "Gold_Master_v1.0.svg"
+
+
+MASTER = (
+    Path(__file__).resolve().parent.parent
+    / "master"
+    / "Gold_Master_v1.2.svg"
+)
+
+import copy
+import xml.etree.ElementTree as ET
+
+SVG_NS = "http://www.w3.org/2000/svg"
+
+
+def replace_picture_placeholder(root, placeholder_id, image_svg_path):
+
+    # --------------------------------------------------
+    # Find placeholder rectangle
+    # --------------------------------------------------
+
+    placeholder = None
+
+    for elem in root.iter():
+        if elem.attrib.get("id") == placeholder_id:
+            placeholder = elem
+            break
+
+    if placeholder is None:
+        raise Exception(f"{placeholder_id} not found")
+
+    x = float(placeholder.attrib["x"])
+    y = float(placeholder.attrib["y"])
+    width = float(placeholder.attrib["width"])
+    height = float(placeholder.attrib["height"])
+
+    # --------------------------------------------------
+    # Find parent
+    # --------------------------------------------------
+
+    parent = None
+    index = None
+
+    for elem in root.iter():
+        children = list(elem)
+
+        if placeholder in children:
+            parent = elem
+            index = children.index(placeholder)
+            break
+
+    if parent is None:
+        raise Exception("Parent not found")
+
+    # --------------------------------------------------
+    # Load SVG image
+    # --------------------------------------------------
+
+    image_tree = ET.parse(image_svg_path)
+    image_root = image_tree.getroot()
+
+    viewbox = image_root.attrib.get("viewBox")
+
+    if viewbox:
+
+        _, _, vb_width, vb_height = map(float, viewbox.split())
+
+    else:
+
+        vb_width = float(image_root.attrib["width"])
+        vb_height = float(image_root.attrib["height"])
+
+    # --------------------------------------------------
+    # Compute scale
+    # --------------------------------------------------
+
+    scale = min(
+        width / vb_width,
+        height / vb_height
+    )
+
+    scaled_width = vb_width * scale
+    scaled_height = vb_height * scale
+
+    offset_x = (width - scaled_width) / 2
+    offset_y = (height - scaled_height) / 2
+
+    # --------------------------------------------------
+    # Create translated group
+    # --------------------------------------------------
+
+    group = ET.Element(
+        f"{{{SVG_NS}}}g",
+        {
+            "transform":
+                f"translate({x + offset_x},{y + offset_y}) "
+                f"scale({scale})"
+        }
+    )
+
+    # --------------------------------------------------
+    # Copy artwork
+    # --------------------------------------------------
+
+    for child in image_root:
+
+        group.append(copy.deepcopy(child))
+
+    # --------------------------------------------------
+    # Replace placeholder
+    # --------------------------------------------------
+
+    parent.remove(placeholder)
+    parent.insert(index, group)
+
+
 
 
 class PhonicsGenerator:
@@ -44,19 +159,7 @@ class PhonicsGenerator:
     def load_master(self):
         return self.master.read_text(encoding="utf-8")
 
-    def insert_words(self, svg, words):
-        for i, word in enumerate(words, start=1):
-            svg = svg.replace(
-                "{WORD%d}" % i,
-                word
-            )
 
-            svg = svg.replace(
-                "{TRACE%d}" % i,
-                word
-            )
-
-        return svg
 
     def insert_picture_placeholders(self, svg, words):
         """
@@ -83,25 +186,73 @@ class PhonicsGenerator:
             encoding="utf-8"
         )
 
-    def generate(self,
-                 words,
-                 output="worksheet.svg"):
+    def placeholder_id(self, name):
+
+        return f"{{{name}}}"
+
+
+    def insert_words(self, svg, words):
+
+        for i, word in enumerate(words, start=1):
+    
+            svg = svg.replace(
+                f"{{WORD{i}}}",
+                word
+            )
+
+        return svg
+
+    def insert_trace_letters(self, root, words):
+
+        for word_index, word in enumerate(words, start=1):
+    
+            for row in range(1, 5):
+    
+                for letter_index in range(1, 6):
+    
+                    target_id = f"{{TRACE{word_index}_{row}_{letter_index}}}"
+    
+                    letter = ""
+    
+                    if letter_index <= len(word):
+                        letter = word[letter_index - 1]
+    
+                    for elem in root.iter():
+    
+                        if (
+                            elem.tag.endswith("text")
+                            and elem.attrib.get("id") == target_id
+                        ):
+                            elem.text = letter
+                            break
+
+    def generate(
+            self,
+            words,
+            output="worksheet.svg"):
 
         words = self.validate(words)
 
-        svg = self.load_master()
+        tree = ET.parse(self.master)
+        root = tree.getroot()
+        svg = ET.tostring(root, encoding="unicode")
 
-        svg = self.insert_words(
-            svg,
-            words
-        )
+        svg = self.insert_words(svg, words)
 
-        svg = self.insert_picture_placeholders(
-            svg,
-            words
-        )
+        root = ET.fromstring(svg)
+        self.insert_trace_letters(root, words)
 
-        self.save(svg, output)
+        for i, word in enumerate(words, start=1):
+            print(f"Processing IMAGE{i} ({word})")
+
+            replace_picture_placeholder(
+                root,
+                f"IMAGE{i}",
+                Path("assets") / f"{word}.svg"
+            )
+
+        tree._setroot(root)
+        tree.write(output, encoding="utf-8", xml_declaration=True)
 
         print(f"Created {output}")
 
