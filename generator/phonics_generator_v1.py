@@ -13,6 +13,12 @@ Generates:
 from pathlib import Path
 import shutil
 from pathlib import Path
+import os
+import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, PROJECT_ROOT)
+from tools.constants import *
 
 
 
@@ -203,7 +209,7 @@ class PhonicsGenerator:
         return svg
 
     def insert_trace_letters(self, root, words):
-
+    
         for word_index, word in enumerate(words, start=1):
     
             for row in range(1, 5):
@@ -212,10 +218,10 @@ class PhonicsGenerator:
     
                     target_id = f"{{TRACE{word_index}_{row}_{letter_index}}}"
     
-                    letter = ""
-    
                     if letter_index <= len(word):
                         letter = word[letter_index - 1]
+                    else:
+                        letter = ""
     
                     for elem in root.iter():
     
@@ -223,7 +229,29 @@ class PhonicsGenerator:
                             elem.tag.endswith("text")
                             and elem.attrib.get("id") == target_id
                         ):
+    
                             elem.text = letter
+    
+                            # Default style
+                            elem.set("font-size", str(NORMAL_FONT_SIZE))
+    
+                            original_y = float(elem.get("y"))
+    
+                            if letter in ASCENDERS:
+                                elem.set("font-size", str(ASCENDER_FONT_SIZE))
+                                elem.set("y", str(original_y + ASCENDER_Y_OFFSET))
+    
+                            elif letter in DESCENDERS:
+                                elem.set("font-size", str(DESCENDER_FONT_SIZE))
+                                elem.set("y", str(original_y + DESCENDER_Y_OFFSET))
+    
+                            elif letter in DOT_LETTERS:
+                                elem.set("font-size", str(DOT_FONT_SIZE))
+                                elem.set("y", str(original_y + DOT_Y_OFFSET))
+    
+                            else:
+                                elem.set("y", str(original_y + NORMAL_Y_OFFSET))
+    
                             break
 
     def generate(
@@ -263,10 +291,10 @@ if __name__ == "__main__":
 
     generator.generate(
         [
-            "cat",
-            "bat",
-            "hat",
-            "mat"
+            "can",
+            "pan",
+            "fan",
+            "van"
         ],
-        "AT-cat-bat-hat-mat.svg"
+        "AT-can-pan-fan-van-1.svg"
     )

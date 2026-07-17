@@ -1,0 +1,28 @@
+<!--?xml version="1.0" encoding="UTF-8"?-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+
+  <!-- Body -->
+  <rect x="28" y="18" width="44" height="64" rx="8" ry="8" fill="#E53935" stroke="#000000" stroke-width="3"></rect>
+
+  <!-- Top -->
+  <ellipse cx="50" cy="18" rx="22" ry="6" fill="#D9D9D9" stroke="#000000" stroke-width="3"></ellipse>
+
+  <!-- Bottom -->
+  <ellipse cx="50" cy="82" rx="22" ry="6" fill="#C8C8C8" stroke="#000000" stroke-width="3"></ellipse>
+
+  <!-- Top opening -->
+  <ellipse cx="50" cy="18" rx="15" ry="3" fill="#EEEEEE" stroke="#888888" stroke-width="1"></ellipse>
+
+  <!-- Decorative white stripe -->
+  <path d="
+      M36 34
+      C48 26 58 26 66 34
+      C60 38 50 40 36 46
+      C44 50 56 54 66 62" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path>
+
+  <!-- Small lower stripe -->
+  <path d="
+      M36 60
+      C46 66 56 70 66 72" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+
+</svg>

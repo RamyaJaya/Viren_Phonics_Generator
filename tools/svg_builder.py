@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 SVG_NS = "http://www.w3.org/2000/svg"
 
 ET.register_namespace("", SVG_NS)
-
+from constants import *
 
 class SVGBuilder:
 
@@ -267,15 +267,26 @@ class SVGBuilder:
             font_family,
             font_size,
             anchor="start",
-            text_id=None):
+            text_id=None,
+            fill="#000000",
+            stroke=None,
+            stroke_width=None):
 
         attrib = {
             "x": str(x),
             "y": str(y),
             "font-family": font_family,
             "font-size": str(font_size),
-            "text-anchor": anchor
+            "text-anchor": anchor,
+            "fill": fill
         }
+
+        if stroke:
+            attrib["stroke"] = stroke
+            attrib["stroke-width"] = str(stroke_width)
+            attrib["stroke-linejoin"] = "round"
+            attrib["stroke-linecap"] = "round"
+            attrib["paint-order"] = "stroke"
 
         if text_id:
             attrib["id"] = text_id
@@ -354,10 +365,11 @@ class SVGBuilder:
             x,
             y,
             placeholder,
-            font_family="Andika",
+            font_family="Andika Viren",
             font_size=font_size,
             anchor="start",
-            text_id=word_id
+            text_id=word_id,
+            fill=WORD_COLOR
         )
 
     def draw_handwriting_band(
@@ -398,10 +410,13 @@ class SVGBuilder:
                 x + (i * LETTER_SPACING),
                 baseline,
                 "",                 # <-- Empty text
-                font_family="Andika",
+                font_family="Andika Viren",
                 font_size=8.5,
                 anchor="start",
-                text_id=placeholder
+                text_id=placeholder,
+                fill="none",
+                stroke="#666666",
+                stroke_width=0.35
             )
 
 
