@@ -296,5 +296,5 @@ if __name__ == "__main__":
             "fan",
             "van"
         ],
-        "AT-can-pan-fan-van-1.svg"
+        "AN-can-pan-fan-van-1.svg"
     )

@@ -101,12 +101,13 @@ class SVGBuilder:
             baseline = current_y + RED_BLUE + BLUE_BLUE
 
 
-            self.draw_trace_placeholder(
-            parent,
-            section_x + 5,
-            baseline,
-            f"{trace_placeholder}_{band + 1}",
-            )
+            if band < 3:
+                self.draw_trace_placeholder(
+                parent,
+                section_x + 5,
+                baseline,
+                f"{trace_placeholder}_{band + 1}",
+                )
 
             current_y += (
                 RED_BLUE +
