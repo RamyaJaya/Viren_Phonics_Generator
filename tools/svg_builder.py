@@ -98,10 +98,11 @@ class SVGBuilder:
                 section_width
             )
 
+
             baseline = current_y + RED_BLUE + BLUE_BLUE
 
 
-            if band < 3:
+            if band == 0 or band ==2:
                 self.draw_trace_placeholder(
                 parent,
                 section_x + 5,
@@ -173,7 +174,8 @@ class SVGBuilder:
             section_y +
             section_height -
             SECTION_BOTTOM_PADDING -
-            bands_height
+            bands_height -
+            15
         )
 
 
